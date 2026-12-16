@@ -1,145 +1,102 @@
-# SmartStage — Plateforme de Gestion des Offres de Stage
+# SmartStage — Gestion des Offres de Stage
 
-**Réalisé par :**TAMZOUIR MOURAD *(à compléter/vérifier avant remise)*  
-**Formation :** EST Béni Mellal — Bachelor 2IADS — M117 : Architecture Web pour IA
-
----
-
-## 1. Présentation et Architecture
-
-**SmartStage** est une application web Full Stack permettant la consultation, la recherche, le filtrage, l'ajout, la modification et la suppression d'offres de stage.
-
-### Schéma d'architecture
-
-```mermaid
-flowchart LR
-    User["Utilisateur (Navigateur)"] --> React["Frontend React + Vite + Tailwind CSS v4<br/>(http://localhost:5173)"]
-    React -->|"Requêtes HTTP JSON (fetch)"| Controller["Controller NestJS<br/>(StagesController : /stages)"]
-    Controller -->|"Validation & délégation"| Service["Service NestJS<br/>(StagesService)"]
-    Service -->|"Injection de dépendances"| Prisma["PrismaService / Prisma Client 6"]
-    Prisma -->|"SQL via DATABASE_URL"| MySQL[("Base de données MySQL<br/>(smartstage.stages)")]
-```
-
-Flux des données : **React → Controller NestJS → Service NestJS → Prisma → MySQL** (retour au format **JSON**).
+**Réalisé par :** TAMZOUIR MOURAD  
+**Établissement :** EST Béni Mellal  
+**Formation :** Bachelor 2IADS  
+**Module :** M117 — Architecture Web pour IA
 
 ---
 
-## 2. Structure du projet
+## 1. Présentation
+
+SmartStage est une application web Full Stack dédiée à la gestion des offres de stage. Elle permet de consulter, rechercher, filtrer, ajouter, modifier et supprimer des offres à travers une interface simple et intuitive.
+
+## 2. Technologies utilisées
+
+- **Frontend :** React, Vite et Tailwind CSS v4.
+- **Backend :** NestJS 11 et TypeScript.
+- **Base de données :** MySQL.
+- **ORM :** Prisma 6.
+
+## 3. Architecture du projet
 
 ```text
 SmartStage/
-├── frontend/                     # Application React + Vite + Tailwind CSS v4
+├── frontend/
 │   ├── src/
-│   │   ├── components/           # Header.jsx, StageCard.jsx, StageFormModal.jsx, StageDetailModal.jsx, ConfirmDeleteModal.jsx
-│   │   ├── data/                 # Données simulées initiales (stages.js, villes.js)
-│   │   ├── services/             # Appels HTTP vers l'API NestJS (stageService.js)
+│   │   ├── components/
+│   │   ├── data/
+│   │   ├── services/
 │   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   ├── index.html
-│   ├── vite.config.js
-│   └── .env.example
-├── backend/                      # API REST NestJS 11 + Prisma 6
+│   │   └── main.jsx
+│   └── package.json
+│
+├── backend/
 │   ├── prisma/
-│   │   ├── schema.prisma         # Modèle Stage mappé sur la table stages
-│   │   └── seed.sql              # Création DB, 5 offres initiales et requêtes SQL de test
+│   │   └── schema.prisma
 │   ├── src/
-│   │   ├── prisma/               # PrismaModule et PrismaService
-│   │   ├── stages/               # StagesModule, StagesController, StagesService, DTOs, validation
+│   │   ├── prisma/
+│   │   ├── stages/
 │   │   ├── app.module.ts
-│   │   └── main.ts               # Activation CORS et démarrage sur le port 3000
-│   └── .env.example
+│   │   └── main.ts
+│   └── package.json
+│
 ├── .gitignore
 └── README.md
 ```
 
----
+## 4. Installation et démarrage
 
-## 3. Prérequis
+**Prérequis :** Node.js 22, npm ou pnpm, et MySQL.
 
-- **Node.js 22 LTS** (ou supérieur)
-- **pnpm 10** (ou **npm**)
-- **XAMPP** (Apache + MySQL + phpMyAdmin) ou serveur **MySQL 8 / MariaDB**
+### Backend
 
----
-
-## 4. Configuration de la base de données MySQL & Prisma
-
-### 4.1. Création de la base de données vide (Étape 5)
-1. Démarrer **Apache** et **MySQL** dans le panneau de contrôle **XAMPP**.
-2. Ouvrir **phpMyAdmin** (`http://localhost/phpmyadmin`).
-3. Créer une base de données **vide** nommée `smartstage` (sans créer de table manuellement) :
-   ```sql
-   CREATE DATABASE IF NOT EXISTS smartstage CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-
-### 4.2. Variables d'environnement (Étape 6.2)
-Dans `backend/`, copier `.env.example` vers `.env` :
 ```bash
-cp .env.example .env
-```
-Contenu par défaut pour XAMPP :
-```env
-DATABASE_URL="mysql://root:@localhost:3306/smartstage"
-PORT=3000
-```
-
-### 4.3. Synchronisation du modèle Prisma et insertion des données initiales (Étapes 6 & 7)
-Dans `backend/` :
-```bash
-# Installer les dépendances
-pnpm install   # ou npm install
-
-# Générer le client Prisma
-npx prisma generate
-
-# Créer automatiquement la table stages dans MySQL (Prisma Migrate ou db push)
-npx prisma db push
-# ou pour créer une migration versionnée :
-# npx prisma migrate dev --name init
-```
-
-Ensuite, dans **phpMyAdmin** (onglet *SQL* ou *Insérer*), exécuter le fichier [`backend/prisma/seed.sql`](backend/prisma/seed.sql) pour insérer les **5 offres initiales** et vérifier avec les requêtes SQL :
-```sql
-SELECT * FROM stages;
-SELECT * FROM stages WHERE id = 1;
-SELECT * FROM stages WHERE ville = 'Rabat';
-```
-
----
-
-## 5. Installation et lancement
-
-### 5.1. Backend (`backend`)
-```bash
-cd SmartStage/backend
-npm install          # ou pnpm install
-npx prisma generate
-npm run start:dev    # démarre sur http://localhost:3000
-```
-
-### 5.2. Frontend (`frontend`)
-```bash
-cd SmartStage/frontend
+cd backend
 npm install
-npm run dev          # démarre sur http://localhost:5173
+npx prisma generate
+npx prisma db push
+npm run start:dev
 ```
 
----
+API : `http://localhost:3000`
 
-## 6. Routes de l'API REST (`/stages`)
+### Frontend
+
+Dans un autre terminal :
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Application : `http://localhost:5173`
+
+## 5. API REST
 
 | Méthode | Route | Description |
-| :--- | :--- | :--- |
-| `GET` | `/stages` | Liste de toutes les offres |
-| `GET` | `/stages/:id` | Détails d'une offre (`404` si inexistante) |
-| `GET` | `/stages/ville/:ville` | Filtrage des offres par ville |
-| `POST` | `/stages` | Ajout d'une nouvelle offre |
-| `PATCH` | `/stages/:id` | Modification d'une offre (`404` si inexistante) |
-| `DELETE` | `/stages/:id` | Suppression d'une offre (`404` si inexistante) |
+|---|---|---|
+| GET | `/stages` | Afficher les offres |
+| GET | `/stages/:id` | Consulter une offre |
+| GET | `/stages/ville/:ville` | Filtrer par ville |
+| POST | `/stages` | Ajouter une offre |
+| PATCH | `/stages/:id` | Modifier une offre |
+| DELETE | `/stages/:id` | Supprimer une offre |
 
----
+## 6. Captures d'écran
 
-## 7. Captures de l'application
+*Les captures suivantes présenteront les principales interfaces de l'application :*
 
-> *Ajouter ici les captures d'écran de l'application en fonctionnement (liste des offres, filtres, détails, ajout/modification, phpMyAdmin).*
+- Page d'accueil et liste des offres.
+- Recherche et filtrage.
+- Détails d'une offre.
+- Ajout et modification.
+- Gestion de la base de données.
+
+## 7. Auteur
+
+**TAMZOUIR MOURAD**  
+EST Béni Mellal — Bachelor 2IADS
+
+*Projet réalisé dans le cadre du module M117 — Architecture Web pour IA.*
