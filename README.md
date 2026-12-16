@@ -1,6 +1,6 @@
 # SmartStage — Plateforme de Gestion des Offres de Stage
 
-**Réalisé par :** EL ALLAOUI Faysal *(à compléter/vérifier avant remise)*  
+**Réalisé par :**TAMZOUIR MOURAD *(à compléter/vérifier avant remise)*  
 **Formation :** EST Béni Mellal — Bachelor 2IADS — M117 : Architecture Web pour IA
 
 ---
